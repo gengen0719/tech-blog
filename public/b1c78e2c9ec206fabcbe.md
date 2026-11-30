@@ -12,6 +12,8 @@ id: b1c78e2c9ec206fabcbe
 organization_url_name: works-hi
 slide: false
 ignorePublish: false
+posting_campaign_uuid: null
+agreed_posting_campaign_term: false
 ---
 # VSCodeのExtensionをバージョンアップした話
 

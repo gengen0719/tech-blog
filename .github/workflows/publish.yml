@@ -5,6 +5,10 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "public/**"
+      - "qiita.config.json"
+      - ".github/workflows/publish.yml"
   workflow_dispatch:
 
 permissions:
@@ -16,13 +20,22 @@ concurrency:
 
 jobs:
   publish_articles:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
-      - uses: increments/qiita-cli/actions/publish@fd520c132ab8149fe5c8f5c947469e4f89281845 # v1.10.0
+          ref: main
+      - name: Check Qiita token
+        env:
+          QIITA_TOKEN: ${{ secrets.QIITA_TOKEN }}
+        run: |
+          if [ -z "$QIITA_TOKEN" ]; then
+            echo "::error::Set the QIITA_TOKEN repository secret before publishing."
+            exit 1
+          fi
+      - uses: increments/qiita-cli/actions/publish@0e8bb5e2e16b11940761db77e52a9b9f041f5976 # v1.13.0
         with:
           qiita-token: ${{ secrets.QIITA_TOKEN }}
           root: "."

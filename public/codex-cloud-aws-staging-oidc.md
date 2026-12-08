@@ -18,7 +18,10 @@ agreed_posting_campaign_term: false
 
 # この記事の内容
 
-お手伝いの予定や実績を管理する「お手伝いカレンダー」では、スマホからCodexに修正を依頼し、GitHubでPRを確認します。この記事では、Codex Cloudの設定と、ステージングへのデプロイ、反映後のログ確認の流れを説明します。
+Codex Cloudの設定を行い、スマートフォンで個人開発ができる環境を整えたので、その内容を記載します。
+
+作成しているのは、家族のお手伝いの予定や実績を管理する「お手伝いカレンダー」というLINEアプリです。
+その開発で実際に設定している内容をもとに記載します。
 
 [お手伝いカレンダーのリポジトリ](https://github.com/gengen0719/housework-calendar)
 
@@ -75,35 +78,15 @@ Codex Cloud の環境設定で **Advanced → OIDC** から AWS 接続を追加�
 | `cloudformation.ap-northeast-1.amazonaws.com` | ステージングのスタックからロググループ名を調べる |
 | `logs.ap-northeast-1.amazonaws.com` | CloudWatch Logsからログイベントを取得する |
 
-環境設定を公開し、新しいタスクで以下のAWS CLIコマンドを実行して接続を確認します。
+環境設定を公開したあと、新しいタスクで読み取り専用ロールを使い、ステージングのAPIのログを取得できることを確認しました。
 
-## CloudWatch Logsを確認する
+## Codexにログ調査と修正を依頼する
 
-たとえば「ステージングのAPIで直近30分に発生したエラーを調べて、発生時刻と件数を教えてください」と依頼します。接続とログ取得の確認には、以下のコマンドを使用します。
+ステージングで不具合が発生したときは、スマートフォンからCodexに発生時刻や操作の内容を伝えます。たとえば、カレンダーの表示でエラーが発生した場合は、以下のように依頼します。
 
-まず STS で引き受けたロール名を確認します。次に CloudFormation から API Lambda のロググループの物理名を取得します。スタックから名前を引けるので、CloudWatch Logs のロググループをアカウント全体で列挙する権限は不要です。
+> ステージングでカレンダーを開いたところ、エラーが発生しました。直近30分のAPIのログをCloudWatch Logsで確認してください。エラーの原因をコードまでたどり、コードに原因があれば修正して関連するテストを実行してください。
 
-```bash
-set -e
-export AWS_PROFILE=AWS
-export AWS_DEFAULT_REGION=ap-northeast-1
-
-aws sts get-caller-identity --query Arn --output text
-
-log_group=$(aws cloudformation list-stack-resources \
-  --stack-name Housework-staging-App \
-  --query "StackResourceSummaries[?starts_with(LogicalResourceId, 'ApiLogGroup') && ResourceType=='AWS::Logs::LogGroup'].PhysicalResourceId | [0]" \
-  --output text)
-test -n "$log_group" && test "$log_group" != None || exit 1
-
-# 直近24時間の最初のページを最大20件読み、本文を出さずに件数を表示
-aws logs filter-log-events \
-  --log-group-name "$log_group" \
-  --start-time "$(( ($(date +%s) - 86400) * 1000 ))" \
-  --limit 20 --no-paginate --query 'length(events)' --output text
-```
-
-接続確認では、読み取り専用ロールでAPIのログイベントを20件取得しました。デプロイ後の障害を調査する際は、GitHub Actionsで反映結果を確認し、実行時刻を基にログの検索範囲を絞ります。
+Codexは指定された時間帯のログとリポジトリのコードを照合して原因を調べます。修正が必要な場合は、変更内容とテスト結果を確認し、PRにまとめます。PRをマージすると、GitHub Actionsが修正をステージングに反映します。
 
 # まとめ
 

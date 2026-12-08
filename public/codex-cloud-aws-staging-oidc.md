@@ -1,5 +1,5 @@
 ---
-title: Codex Cloud から OIDC で AWS ステージングのログを確認する
+title: Codex cloudの環境を整備して、個人開発をスマホで完結するようにした
 tags:
   - Codex
   - AWS
@@ -15,6 +15,8 @@ ignorePublish: false
 posting_campaign_uuid: null
 agreed_posting_campaign_term: false
 ---
+
+外出先で修正したいことを思いついたとき、スマホから Codex に実装を頼み、その場で PR の差分を確認できると、短い空き時間でも個人開発を進められます。そこで、コードの変更からステージングへの反映、動作確認まで、スマホから一通り進められるように Codex Cloud の環境を整えました。
 
 家族のお手伝いを管理する「お手伝いカレンダー」で、Codex Cloud の作業中に AWS ステージングの反映状況と Lambda のログを確認できるようにしました。デプロイは GitHub Actions が担当し、Codex Cloud には調査用の読み取り専用ロールを割り当てています。
 
@@ -57,3 +59,7 @@ aws logs filter-log-events \
 ```
 
 今回の確認では、Codex Cloud から読み取り専用ロールで接続し、API のログイベントを 20 件取得できました。障害調査では、Actions の実行時刻と照らし合わせてログの時間範囲を絞れます。まずワークフローで反映結果を確認し、その後に実行時のログを追う流れです。
+
+## スマホで開発を完結するまで
+
+スマホから Codex に修正を頼み、GitHub で PR の差分を確認してマージします。反映結果は GitHub Actions で確認し、気になる挙動があれば Codex にステージングのログ調査を頼めます。OIDC で調査用の権限を渡したことで、手元に AWS CLI を用意することなく、修正から反映後の確認までスマホで進められるようになりました。

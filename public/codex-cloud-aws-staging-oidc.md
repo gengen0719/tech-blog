@@ -34,6 +34,15 @@ Codex Cloudは、リポジトリをクラウド上の作業環境に取り込み
 2. Codex Cloudでリポジトリを選んでタスクを作成し、直したいことと期待する動作を伝えます。たとえば「月を切り替えたときに選択日が前の月に残るので、表示中の月に合わせてください。関連するテストも実行してください」のように依頼します。
 3. タスクが終わったら差分とテスト結果を確認します。変更内容に問題がなければ、PRを作成してGitHubでレビューします。
 
+## 環境ごとに設定できること
+
+- **リポジトリへのアクセス**。GitHub連携でCodexにアクセスを許可するリポジトリを選びます。環境に対象のリポジトリを設定すると、Codexはそのコードを読み取って調査や修正を進められます。ブランチへのpushやPRの作成には、操作に応じたGitHub側の権限が必要です。
+- **セットアップ**。環境のセットアップスクリプトで、依存関係のインストールなど、タスクを始める前の準備を設定できます。
+- **アウトバウンド通信**。エージェントが実行するコマンドのインターネットアクセスを制御できます。通信を許可するときは、パッケージマネージャー向けのプリセットや、個別の許可ドメインを設定できます。
+- **クラウドサービスへの接続**。OIDC接続を設定すると、AWSなどのサービスに一時認証情報でアクセスできます。
+
+[Codex Cloudの環境設定](https://learn.chatgpt.com/docs/environments/cloud-environments)
+
 # ステージングへのデプロイを自動化する
 
 PRをマージしたあともスマホで確認を続けられるように、ステージングへの反映をGitHub Actionsに任せています。
@@ -43,6 +52,7 @@ PRをマージしたあともスマホで確認を続けられるように、ス
 反映後のスモークテストでは、CloudFront 経由で画面が `200`、セッションなしの API 呼び出しが `401`、Lambda の関数 URL への直接アクセスが `403` になることを確認します。OIDC ロールを追加した変更でも、CI、CDK の反映、スモークテストがすべて成功しました。
 
 [ステージングデプロイの実行記録](https://github.com/gengen0719/housework-calendar/actions/runs/45331643667)
+
 # OIDCで接続してCodex Cloudからログを読む
 
 スモークテストは、画面の配信やAPIへのルーティングを確かめるためのものです。ステージングで気になる挙動があったときは、スマホからCodexに調査を頼み、Codex Cloud側でAWS CLIを実行してログを取得できるようにしました。そのために使ったのがOIDCです。
@@ -51,13 +61,26 @@ PRをマージしたあともスマホで確認を続けられるように、ス
 
 AWS CDK で IAM の OIDC プロバイダーと読み取り専用ロールを定義しました。発行元は `https://auth.openai.com`、Audience は `sts.amazonaws.com` です。ロールの信頼ポリシーでは `aud` と、対象の Codex Cloud 接続を示す `sub` の両方を完全一致で確認します。
 
-Codex Cloud の環境設定で **Advanced → OIDC** から AWS 接続を追加し、CDK が出力する `CodexStagingReadOnlyRoleArn` を設定します。環境を公開して新しいタスクから接続すると、AWS CLI は一時認証情報でアクセスできます。ネットワークの許可先には、東京リージョンの STS・CloudFormation・CloudWatch Logs のエンドポイントを追加しました。
+Codex Cloud の環境設定で **Advanced → OIDC** から AWS 接続を追加し、CDK が出力する `CodexStagingReadOnlyRoleArn` を設定します。環境を公開して新しいタスクから接続すると、AWS CLI は一時認証情報でアクセスできます。AWS APIを呼び出すには、IAMロールの権限に加えて、Codex Cloudから接続先へのアウトバウンド通信も許可する必要があります。
 
 [Codex Cloud の OIDC 設定](https://learn.chatgpt.com/docs/environments/cloud-environments#access-cloud-resources-with-oidc)
 
 権限はステージングのスタックやロググループに絞っています。DynamoDB はテーブル設定の参照までに留め、SSM パラメータの値や、オリジン認証ヘッダーを含む CloudFront のディストリビューション設定は権限から外しました。
 
 [OIDC ロールの実装 PR](https://github.com/gengen0719/housework-calendar/pull/30)
+
+## AWS APIへのアウトバウンド通信を許可する
+
+環境のインターネットアクセス設定では、パッケージマネージャー向けのプリセットに加え、APIを呼ぶのに必要な東京リージョンの3つのドメインを個別に許可しました。
+
+| 許可ドメイン | 用途 |
+| --- | --- |
+| `sts.ap-northeast-1.amazonaws.com` | STSで接続中のIAMロールを確認する |
+| `cloudformation.ap-northeast-1.amazonaws.com` | ステージングのスタックからロググループ名を調べる |
+| `logs.ap-northeast-1.amazonaws.com` | CloudWatch Logsからログイベントを取得する |
+
+環境設定を公開し、新しいタスクで以下のAWS CLIコマンドを実行して接続を確認します。
+
 ## CloudWatch Logsを確認する
 
 たとえば「ステージングのAPIで直近30分に発生したエラーを調べて、発生時刻と件数を教えてください」と依頼します。Codexが調査できることを確かめるため、まず以下のコマンドでログの取得まで試しました。

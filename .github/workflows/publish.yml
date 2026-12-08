@@ -8,11 +8,21 @@ on:
     paths:
       - "public/**"
       - "qiita.config.json"
-      - ".github/workflows/publish.yml"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Publish to Qiita or recover metadata from Qiita
+        type: choice
+        options: [publish, sync]
+        default: publish
+      recover_article:
+        description: 'Sync only: existing local basename and published Qiita ID (basename=id)'
+        type: string
+        required: false
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -27,6 +37,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
+          fetch-depth: 0
       - name: Check Qiita token
         env:
           QIITA_TOKEN: ${{ secrets.QIITA_TOKEN }}
@@ -35,7 +46,64 @@ jobs:
             echo "::error::Set the QIITA_TOKEN repository secret before publishing."
             exit 1
           fi
-      - uses: increments/qiita-cli/actions/publish@0e8bb5e2e16b11940761db77e52a9b9f041f5976 # v1.13.0
+      - name: Check for pending metadata
+        id: pending
+        run: |
+          if git show-ref --verify --quiet refs/remotes/origin/qiita/publish-metadata &&
+             ! git merge-base --is-ancestor origin/qiita/publish-metadata HEAD; then
+            echo "::notice::Merge the pending metadata branch before publishing again."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.pending.outputs.skip != 'true'
         with:
-          qiita-token: ${{ secrets.QIITA_TOKEN }}
-          root: "."
+          node-version: "24"
+      - name: Install Qiita CLI
+        if: steps.pending.outputs.skip != 'true'
+        run: npm install -g @qiita/qiita-cli@v1.13.0
+      - name: Publish articles
+        if: steps.pending.outputs.skip != 'true' && inputs.mode != 'sync'
+        env:
+          QIITA_TOKEN: ${{ secrets.QIITA_TOKEN }}
+        run: qiita publish --all --root .
+      - name: Sync articles from Qiita
+        if: steps.pending.outputs.skip != 'true' && inputs.mode == 'sync'
+        env:
+          QIITA_TOKEN: ${{ secrets.QIITA_TOKEN }}
+          RECOVER_ARTICLE: ${{ inputs.recover_article }}
+        run: |
+          if [[ -n "$RECOVER_ARTICLE" ]]; then
+            if [[ ! "$RECOVER_ARTICLE" =~ ^([a-zA-Z0-9_-]+)=([0-9a-f]{20})$ ]]; then
+              echo "::error::Expected basename=id for recover_article."
+              exit 1
+            fi
+            file="public/${BASH_REMATCH[1]}.md"
+            id="${BASH_REMATCH[2]}"
+            if [[ ! -f "$file" ]] || ! grep -q '^id: null "$file"; then
+              echo "::error::Expected an existing article with id: null."
+              exit 1
+            fi
+            sed -i "s/^id: null$/id: $id/" "$file"
+          fi
+          qiita pull --force
+          if [[ -n "$RECOVER_ARTICLE" ]] && [[ ! -s "public/.remote/$id.md" ]]; then
+            echo "::error::The specified article was not returned by Qiita."
+            exit 1
+          fi
+      - name: Open metadata pull request
+        if: steps.pending.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- 'public/*.md'
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c qiita/publish-metadata
+          git commit -m "Sync article metadata from Qiita"
+          git push origin HEAD:refs/heads/qiita/publish-metadata
+          gh pr create --base main --head qiita/publish-metadata \
+            --title "Sync article metadata from Qiita" \
+            --body "Review the Qiita synchronization diff before merging."

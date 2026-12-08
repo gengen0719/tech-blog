@@ -16,25 +16,51 @@ posting_campaign_uuid: null
 agreed_posting_campaign_term: false
 ---
 
+# この記事の内容
+
 外出先で修正したいことを思いついたとき、スマホから Codex に実装を頼み、その場で PR の差分を確認できると、短い空き時間でも個人開発を進められます。そこで、コードの変更からステージングへの反映、動作確認まで、スマホから一通り進められるように Codex Cloud の環境を整えました。
 
-家族のお手伝いを管理する「お手伝いカレンダー」で、Codex Cloud の作業中に AWS ステージングの反映状況と Lambda のログを確認できるようにしました。デプロイは GitHub Actions が担当し、Codex Cloud には調査用の読み取り専用ロールを割り当てています。
+この記事では、家族のお手伝いの予定や実績を管理する「お手伝いカレンダー」を例に、Codex Cloudで修正を依頼し、ステージングに反映してログを確認するまでの流れを紹介します。
 
-## Codex Cloud と AWS を OIDC でつなぐ
+[お手伝いカレンダーのリポジトリ](https://github.com/gengen0719/housework-calendar)
 
-AWS CDK で IAM の OIDC プロバイダーと読み取り専用ロールを定義しました。発行元は `https://auth.openai.com`、Audience は `sts.amazonaws.com` です。ロールの信頼ポリシーでは `aud` と、対象の Codex Cloud 接続を示す `sub` の両方を完全一致で確認します。
+# Codex Cloudとは
 
-Codex Cloud の環境設定で **Advanced → OIDC** から AWS 接続を追加し、CDK が出力する `CodexStagingReadOnlyRoleArn` を設定します。環境を公開して新しいタスクから接続すると、AWS CLI は一時認証情報でアクセスできます。ネットワークの許可先には、東京リージョンの STS・CloudFormation・CloudWatch Logs のエンドポイントを追加しました。[Codex Cloud の OIDC 設定](https://learn.chatgpt.com/docs/environments/cloud-environments#access-cloud-resources-with-oidc)
+Codex Cloudは、リポジトリをクラウド上の作業環境に取り込み、Codexにコードの修正やテストを頼める仕組みです。コマンドはクラウド側で実行されるので、スマホに開発環境を用意せずに作業を依頼できます。
 
-権限はステージングのスタックやロググループに絞っています。DynamoDB はテーブル設定の参照までに留め、SSM パラメータの値や、オリジン認証ヘッダーを含む CloudFront のディストリビューション設定は権限から外しました。[OIDC ロールの実装 PR](https://github.com/gengen0719/housework-calendar/pull/30)
+使い始めるときは、以下のように進めます。
 
-## ステージングに反映する
+1. CodexにGitHubを接続し、対象のリポジトリを選べるようにします。
+2. Codex Cloudでリポジトリを選んでタスクを作成し、直したいことと期待する動作を伝えます。たとえば「月を切り替えたときに選択日が前の月に残るので、表示中の月に合わせてください。関連するテストも実行してください」のように依頼します。
+3. タスクが終わったら差分とテスト結果を確認します。変更内容に問題がなければ、PRを作成してGitHubでレビューします。
+
+# ステージングへのデプロイを自動化する
+
+PRをマージしたあともスマホで確認を続けられるように、ステージングへの反映をGitHub Actionsに任せています。
 
 `main` に取り込むと GitHub Actions の **Deploy staging** が動きます。`main` の先頭を手動で反映したいときは、**Run workflow** で `main` を選んで実行できます。CI が通ると、Actions が OIDC でデプロイ用ロールを引き受け、フロントエンドをビルドしてから、CDK でデータとアプリのスタックを反映します。
 
-反映後のスモークテストでは、CloudFront 経由で画面が `200`、セッションなしの API 呼び出しが `401`、Lambda の関数 URL への直接アクセスが `403` になることを確認します。OIDC ロールを追加した変更でも、CI、CDK の反映、スモークテストがすべて成功しました。[ステージングデプロイの実行記録](https://github.com/gengen0719/housework-calendar/actions/runs/45331643667)
+反映後のスモークテストでは、CloudFront 経由で画面が `200`、セッションなしの API 呼び出しが `401`、Lambda の関数 URL への直接アクセスが `403` になることを確認します。OIDC ロールを追加した変更でも、CI、CDK の反映、スモークテストがすべて成功しました。
 
-## Codex Cloud からログを確認する
+[ステージングデプロイの実行記録](https://github.com/gengen0719/housework-calendar/actions/runs/45331643667)
+# OIDCで接続してCodex Cloudからログを読む
+
+スモークテストは、画面の配信やAPIへのルーティングを確かめるためのものです。ステージングで気になる挙動があったときは、スマホからCodexに調査を頼み、Codex Cloud側でAWS CLIを実行してログを取得できるようにしました。そのために使ったのがOIDCです。
+
+## AWSへの接続を設定する
+
+AWS CDK で IAM の OIDC プロバイダーと読み取り専用ロールを定義しました。発行元は `https://auth.openai.com`、Audience は `sts.amazonaws.com` です。ロールの信頼ポリシーでは `aud` と、対象の Codex Cloud 接続を示す `sub` の両方を完全一致で確認します。
+
+Codex Cloud の環境設定で **Advanced → OIDC** から AWS 接続を追加し、CDK が出力する `CodexStagingReadOnlyRoleArn` を設定します。環境を公開して新しいタスクから接続すると、AWS CLI は一時認証情報でアクセスできます。ネットワークの許可先には、東京リージョンの STS・CloudFormation・CloudWatch Logs のエンドポイントを追加しました。
+
+[Codex Cloud の OIDC 設定](https://learn.chatgpt.com/docs/environments/cloud-environments#access-cloud-resources-with-oidc)
+
+権限はステージングのスタックやロググループに絞っています。DynamoDB はテーブル設定の参照までに留め、SSM パラメータの値や、オリジン認証ヘッダーを含む CloudFront のディストリビューション設定は権限から外しました。
+
+[OIDC ロールの実装 PR](https://github.com/gengen0719/housework-calendar/pull/30)
+## CloudWatch Logsを確認する
+
+たとえば「ステージングのAPIで直近30分に発生したエラーを調べて、発生時刻と件数を教えてください」と依頼します。Codexが調査できることを確かめるため、まず以下のコマンドでログの取得まで試しました。
 
 まず STS で引き受けたロール名を確認します。次に CloudFormation から API Lambda のロググループの物理名を取得します。スタックから名前を引けるので、CloudWatch Logs のロググループをアカウント全体で列挙する権限は不要です。
 
@@ -60,6 +86,6 @@ aws logs filter-log-events \
 
 今回の確認では、Codex Cloud から読み取り専用ロールで接続し、API のログイベントを 20 件取得できました。障害調査では、Actions の実行時刻と照らし合わせてログの時間範囲を絞れます。まずワークフローで反映結果を確認し、その後に実行時のログを追う流れです。
 
-## スマホで開発を完結するまで
+# まとめ
 
-スマホから Codex に修正を頼み、GitHub で PR の差分を確認してマージします。反映結果は GitHub Actions で確認し、気になる挙動があれば Codex にステージングのログ調査を頼めます。OIDC で調査用の権限を渡したことで、手元に AWS CLI を用意することなく、修正から反映後の確認までスマホで進められるようになりました。
+スマホからCodexに修正を依頼し、GitHubでPRを確認してマージすると、GitHub Actionsがステージングに反映します。反映後に気になる挙動があれば、同じようにスマホからCodexにログ調査を依頼できます。コードを直すところからステージングでの確認まで、PCを開く時間を待たずに個人開発を進められるようになりました。

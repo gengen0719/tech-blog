@@ -50,7 +50,7 @@ jobs:
         id: pending
         run: |
           if git show-ref --verify --quiet refs/remotes/origin/qiita/publish-metadata &&
-             ! git merge-base --is-ancestor origin/qiita/publish-metadata HEAD; then
+             git cherry HEAD origin/qiita/publish-metadata | grep -q '^+'; then
             echo "::notice::Merge the pending metadata branch before publishing again."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
@@ -103,7 +103,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c qiita/publish-metadata
           git commit -m "Sync article metadata from Qiita"
-          git push origin HEAD:refs/heads/qiita/publish-metadata
+          git push --force-with-lease origin HEAD:refs/heads/qiita/publish-metadata
           gh pr create --base main --head qiita/publish-metadata \
             --title "Sync article metadata from Qiita" \
             --body "Review the Qiita synchronization diff before merging."

@@ -6,7 +6,7 @@ import test from "node:test";
 import matter from "gray-matter";
 import { FileSystemRepo } from "@qiita/qiita-cli/dist/lib/file-system-repo.js";
 import { validatePublishItem } from "@qiita/qiita-cli/dist/lib/validators/item-validator.js";
-import { syncQiitaMetadata } from "./sync-qiita-metadata.mjs";
+import { prepareQiitaArticles, syncQiitaMetadata } from "./sync-qiita-metadata.mjs";
 import { syncZennToQiita } from "./sync-zenn-to-qiita.mjs";
 
 function fixture(t) {
@@ -111,6 +111,22 @@ test("does not overwrite metadata when a later API page fails", async (t) => {
       : new Response(null, { status: 429 }),
   }), /HTTP 429 \(page 2\)/);
   assert.equal(fs.readFileSync(repo.output, "utf8"), "{}\n");
+});
+
+test("applying browser tags preserves a Qiita-only body that starts with a delimiter", (t) => {
+  const repo = fixture(t);
+  const file = repo.article("standalone", "tracked");
+  const body = "---\nsection: keep\n---\nParagraph";
+  fs.writeFileSync(
+    file,
+    '---\nid: tracked\ntags: [Old]\nupdated_at: ""\n---\n' + body
+  );
+  prepareQiitaArticles(repo.rootDir, {
+    "public/standalone.md": { id: "tracked", tags: ["Qiita"] },
+  });
+  const prepared = matter(fs.readFileSync(file, "utf8"));
+  assert.deepEqual(prepared.data.tags, ["Qiita"]);
+  assert.equal(prepared.content, body);
 });
 
 test("publish preparation preserves browser tags, skips unchanged articles, and keeps conflict protection", async (t) => {

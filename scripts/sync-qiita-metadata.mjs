@@ -31,7 +31,7 @@ export function applyQiitaMetadata(data, metadata, existingTags = data.tags) {
 }
 
 export function serializeQiitaArticle(content, data) {
-  const serialized = matter.stringify(content, data);
+  const serialized = matter.stringify({ content, data });
   return content.endsWith("\n") ? serialized : serialized.slice(0, -1);
 }
 

@@ -1,14 +1,14 @@
 ---
 title: Codex cloudの環境を整備して、個人開発をスマホで完結するようにした
 tags:
-  - Codex
+  - codex
   - AWS
   - OIDC
   - GitHubActions
   - CloudWatch
 private: false
-updated_at: ''
-id: null
+updated_at: '2026-12-09T00:21:27+09:00'
+id: 38cb074a0a19c61192b9
 organization_url_name: works-hi
 slide: false
 ignorePublish: false
@@ -46,15 +46,26 @@ Codex Cloudは、GitHubリポジトリをクラウド上の作業環境に取り
 
 # ステージングへのデプロイを自動化する
 
-PRを `main` にマージすると、GitHub Actionsの **Deploy staging** が起動します。`main` の先頭を手動で反映したいときは、**Run workflow** で `main` を選んで実行できます。CI が通ると、Actions が OIDC でデプロイ用ロールを引き受け、フロントエンドをビルドしてから、CDK でデータとアプリのスタックを反映します。
+LINEアプリの場合、LINEアカウントでログインしたセッションが必要です。
+アプリの動作確認はできる限り自動テストでできるように設計していますが、UXの確認などは実際に触ってみる必要があります。
+そのため自動デプロイの仕組みを整えました。
 
-反映後のスモークテストでは、CloudFront 経由で画面が `200`、セッションなしの API 呼び出しが `401`、Lambda の関数 URL への直接アクセスが `403` になることを確認します。OIDCロールを追加した際のワークフローでは、CI、CDKによるデプロイ、スモークテストが完了しています。
+PRを `main` にマージすると、GitHub Actionsのデプロイタスクが起動します。
+CI が通ると、CDK でデータとアプリのスタックを自動的に反映します。
+反映後はデプロイ先でのスモークテストも実施しています。
+CloudFront 経由で画面が `200`、セッションなしの API 呼び出しが `401`、Lambda の関数 URL への直接アクセスが `403` になることを確認します。
+
+ここまででも、コードの修正と動作確認までをスマホで行えてるようになり、かなり便利になりました。
 
 [ステージングデプロイの実行記録](https://github.com/gengen0719/housework-calendar/actions/runs/45331643667)
 
-# OIDCで接続してCodex Cloudからログを読む
+# OIDCで接続してCodex Cloudにログを読ませる
 
-ステージングの動作を調査するときは、スマホからCodexに依頼します。CodexはAWS CLIでCloudWatch Logsを参照します。AWSへの認証にはOIDCを使用します。
+ステージングでエラーなど意図しない動作をしていて、その調査をするときは、スマホからCodexに依頼します。CodexはAWS CLIでCloudWatch Logsを参照します。AWSへの認証にはOIDCを使用します。
+
+:::note info
+なお、外部サービスから参照するのはステージング環境の読み取り専用ログに限定しています。ログには個人情報・アクセストークン・セッション情報を出力しない運用とし、検証用データには個人情報の入力もしていません。
+:::
 
 ## AWSへの接続を設定する
 
@@ -91,3 +102,7 @@ Codexは指定された時間帯のログとリポジトリのコードを照合
 # まとめ
 
 スマホで行う操作は、Codexへの修正依頼、GitHubでのPRの確認とマージ、必要に応じたログ調査の依頼です。マージ後のデプロイはGitHub Actionsが実行し、ステージングのログはCodex CloudがOIDCで認証して取得します。
+
+これでちょっとした空き時間でも開発を進めることができるようになって幸せです。
+
+おわり。

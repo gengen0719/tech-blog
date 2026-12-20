@@ -3,7 +3,12 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test scripts/*.test.mjs",
+    "validate": "node scripts/validate-articles.mjs",
+    "sync:qiita": "node scripts/sync-zenn-to-qiita.mjs",
+    "new:article": "zenn new:article",
+    "preview:zenn": "zenn preview",
+    "preview:qiita": "qiita preview"
   },
   "author": "",
   "license": "ISC",

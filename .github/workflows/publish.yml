@@ -9,6 +9,7 @@ on:
       - "articles/**"
       - "public/**"
       - "qiita.config.json"
+      - "crosspost.config.json"
   workflow_dispatch:
     inputs:
       mode:

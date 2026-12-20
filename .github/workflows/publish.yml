@@ -47,15 +47,18 @@ jobs:
             echo "::error::Set the QIITA_TOKEN repository secret before publishing."
             exit 1
           fi
-      - name: Check for pending metadata PR
+      - name: Check for pending metadata
         id: pending
         if: inputs.mode != 'sync'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           open_prs=$(gh pr list --base main --head qiita/publish-metadata --state open --json number --jq 'length')
-          if [ "$open_prs" -gt 0 ]; then
-            echo "::notice::Merge the open qiita/publish-metadata pull request before publishing again."
+          if [ "$open_prs" -gt 0 ] || (
+            git show-ref --verify --quiet refs/remotes/origin/qiita/publish-metadata &&
+            git cherry HEAD origin/qiita/publish-metadata | grep -q '^+'
+          ); then
+            echo "::notice::Merge the pending qiita/publish-metadata changes before publishing again."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0

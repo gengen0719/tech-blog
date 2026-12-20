@@ -7,11 +7,22 @@ description: Qiita記事はこの手順に沿って作成する
 
 ## 記事ファイルの配置場所と記述形式、organizationの指定について
 
-- Qiita CLIの記事ファイルは `public/` 直下に置きます。
-- `articles/` は別用途のコンテンツ置き場です。Qiita記事の下書きは置かないでください。
-- フロントマターはQiita CLI形式を使います。`emoji`、`type`、`topics`、`published` などZenn形式のフィールドは使わないでください。
-- ユーザーから別の指定がない限り、`organization_url_name: works-hi` にします。
-- 新しい記事では `id: null`、`private: false` とし、以下のQiita CLI用フィールドを使います。`private: false` にしただけでは記事は公開されません。
+- **Qiita と Zenn の同時公開（デフォルト）**: 新規記事は `articles/<slug>.md` に Zenn 形式で作成します。`main` にマージすると、Zenn は GitHub 連携で自動公開され、GitHub Actions（`Publish articles`）が `public/<slug>.md` へ変換して Qiita にも同時公開します。
+  - `<slug>` は 12〜50 文字の半角英小文字・数字・ハイフン・アンダースコア（`[a-z0-9_-]`）にします。
+  - デフォルトの Qiita Organization は `crosspost.config.json` の `defaultOrganization`（`works-hi`）が適用されます。Qiita 側のタグ表記を分けたい場合は `qiita_tags`、Zenn のみにしたい場合は `qiita: false` をフロントマターに指定できます。
+  - 公開時は `published: true`、下書きのままにする場合は `published: false` にします。
+
+```yaml
+---
+title: "記事タイトル"
+emoji: "📝"
+type: "tech"
+topics: ["aws", "githubactions"]
+published: true
+---
+```
+
+- **Qiita のみの記事を作成・更新する場合**: ユーザーから Qiita のみと明示された場合や既存の `public/*.md` を更新する場合は、`public/` 直下に Qiita CLI 形式で配置します。ユーザーから別の指定がない限り、`organization_url_name: works-hi` とし、新規記事では `id: null`、`private: false`、`ignorePublish: false` を設定します。
 
 ```yaml
 ---
@@ -30,7 +41,7 @@ agreed_posting_campaign_term: false
 ---
 ```
 
-記事ファイルは `public/` 直下に作成します。ファイル名の指定があればそれを使い、なければ内容が分かる重複しない名前にします。既存ファイルを上書きする前に、必ず内容を確認してください。
+既存ファイルを上書きする前に、必ず内容を確認してください。記事作成後は `npm run validate` で形式チェックを行います。
 
 ## 記載内容
 

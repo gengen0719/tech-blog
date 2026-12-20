@@ -1,0 +1,9 @@
+{
+  "defaultOrganization": "works-hi",
+  "repository": "gengen0719/tech-blog",
+  "defaultBranch": "main",
+  "exclude": [
+    "9e8195ee7494a1",
+    "line-login-with-liff"
+  ]
+}

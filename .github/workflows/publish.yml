@@ -89,7 +89,11 @@ jobs:
               exit 1
             fi
             file="public/${BASH_REMATCH[1]}.md"
+            zenn_file="articles/${BASH_REMATCH[1]}.md"
             id="${BASH_REMATCH[2]}"
+            if [[ ! -f "$file" ]] && [[ -f "$zenn_file" ]]; then
+              node scripts/sync-zenn-to-qiita.mjs
+            fi
             if [[ ! -f "$file" ]] || ! grep -q '^id: null$' "$file"; then
               echo "::error::Expected an existing article with id: null."
               exit 1

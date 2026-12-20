@@ -126,6 +126,10 @@ function tagsEqual(a, b) {
   return a.every((val, idx) => val === b[idx]);
 }
 
+function normalizeQiitaBody(body) {
+  return `\n${body.replace(/^\n+/, "").trimEnd()}\n`;
+}
+
 export function buildQiitaDocument(zennFile, existingQiitaFile, config, metadata) {
   const { data: zennData, content: zennBody } = zennFile;
   const existing = existingQiitaFile?.data ?? null;
@@ -165,10 +169,11 @@ export function buildQiitaDocument(zennFile, existingQiitaFile, config, metadata
   }, metadata, existing?.tags);
 
   const convertedBody = convertZennBodyToQiita(zennBody, config);
+  const normalizedBody = normalizeQiitaBody(convertedBody);
   const existingBody = existingQiitaFile?.content;
-  const content = existingBody?.trim() === convertedBody.trim()
+  const content = existingBody !== undefined && normalizeQiitaBody(existingBody) === normalizedBody
     ? existingBody
-    : `\n${convertedBody.replace(/^\n+/, "").trimEnd()}\n`;
+    : normalizedBody;
 
   return {
     data: frontmatter,
@@ -189,7 +194,7 @@ function isSameQiitaContent(existing, next) {
     Boolean(existing.data.slide) === Boolean(next.data.slide) &&
     Boolean(existing.data.ignorePublish ?? false) ===
       Boolean(next.data.ignorePublish) &&
-    existing.content.trim() === next.content.trim()
+    existing.content === next.content
   );
 }
 

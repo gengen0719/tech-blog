@@ -165,6 +165,33 @@ test("syncZennToQiita creates Qiita article, preserves existing id/updated_at, a
   }
 });
 
+test("syncZennToQiita preserves changes to leading Markdown indentation", () => {
+  const dir = makeTempRepo();
+  try {
+    const slug = "leading-indentation";
+    const source = path.join(dir, "articles", `${slug}.md`);
+    const target = path.join(dir, "public", `${slug}.md`);
+    const write = (title, body) => fs.writeFileSync(
+      source,
+      matter.stringify(body, { title, published: true, topics: ["test"] })
+    );
+
+    write("Original", "\nCode\n");
+    syncZennToQiita({ rootDir: dir });
+    write("Updated", "\n    Code\n");
+    syncZennToQiita({ rootDir: dir });
+    const updated = matter(fs.readFileSync(target, "utf8"));
+    assert.equal(updated.data.title, "Updated");
+    assert.equal(updated.content, "\n    Code\n");
+
+    write("Updated", "\nCode\n");
+    assert.deepEqual(syncZennToQiita({ rootDir: dir }).updated, [slug]);
+    assert.equal(matter(fs.readFileSync(target, "utf8")).content, "\nCode\n");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("syncZennToQiita respects exclude, qiita: false, and published: false", () => {
   const dir = makeTempRepo();
   try {

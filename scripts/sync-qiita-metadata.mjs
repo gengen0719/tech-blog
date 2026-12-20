@@ -137,7 +137,7 @@ export async function syncQiitaMetadata({
     if (items.length < perPage || entries.size === tracked.size) break;
   }
 
-  const metadata = Object.fromEntries([...entries.keys()].sort().map(
+  const metadata = Object.fromEntries([...entries.keys()].sort((a, b) => a.localeCompare(b, "en")).map(
     (file) => [file, entries.get(file)]
   ));
   fs.writeFileSync(

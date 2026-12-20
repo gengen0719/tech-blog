@@ -39,3 +39,11 @@ Zenn 固有記法（`:::message`、`:::message alert`、`:::details`、`@[card](
 ### 公開後に書き戻しが失敗した場合
 
 Actions のログに `Posted` がある場合は、その記事 ID を控えます。**Actions → Publish articles → Run workflow** で `main` と `sync` モードを選び、`recover_article` に `ファイル名（拡張子なし）=Qiitaの記事ID` を指定します。`sync` は Qiita から記事を取得し、差分を確認するための PR を作成します（このモードでは Qiita への投稿は実行されません）。
+
+### Qiita のブラウザで変更したタグ・アドベントカレンダーの取り込み
+
+**Sync Qiita browser metadata** は毎日 09:00・21:00（日本時間）を目安に実行されます。**Actions → Sync Qiita browser metadata → Run workflow** で `main` を選べば手動でも実行できます。既存の `QIITA_TOKEN`（参照には `read_qiita` が必要）と、初回セットアップの Actions の PR 作成権限を使います。
+
+記事 ID が `public/` に登録されている一般公開記事について、Qiita API のタグ名とアドベントカレンダー枠（年・カレンダー名の URL 部分・シリーズ・日）を `qiita-browser-metadata.json` に記録します。差分があると `qiita/browser-metadata` ブランチの PR が作成・更新されるので、内容を確認して `main` にマージしてください。
+
+このファイルは閲覧用のスナップショットで、公開時の入力ではありません。取り込みや PR のマージでは記事本文・フロントマター・更新日時は変わらず、Qiita の再公開も行いません。GitHub から公開する際のタグ設定は引き続き記事側で管理してください。

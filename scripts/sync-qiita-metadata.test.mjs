@@ -3,7 +3,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import matter from "gray-matter";
+import { FileSystemRepo } from "@qiita/qiita-cli/dist/lib/file-system-repo.js";
+import { validatePublishItem } from "@qiita/qiita-cli/dist/lib/validators/item-validator.js";
 import { syncQiitaMetadata } from "./sync-qiita-metadata.mjs";
+import { syncZennToQiita } from "./sync-zenn-to-qiita.mjs";
 
 function fixture(t) {
   const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), "qiita-metadata-"));
@@ -107,4 +111,71 @@ test("does not overwrite metadata when a later API page fails", async (t) => {
       : new Response(null, { status: 429 }),
   }), /HTTP 429 \(page 2\)/);
   assert.equal(fs.readFileSync(repo.output, "utf8"), "{}\n");
+});
+
+test("publish preparation preserves browser tags, skips unchanged articles, and keeps conflict protection", async (t) => {
+  const repo = fixture(t);
+  const slug = "crossposted-slug";
+  const crosspost = repo.article(slug, "tracked");
+  const standalone = repo.article("standalone", "standalone-id");
+  const oldTime = "2026-12-01T09:00:00+09:00";
+  const tagTime = "2026-12-02T09:00:00+09:00";
+  const bodyTime = "2026-12-03T09:00:00+09:00";
+  const body = "\nPublished body\n";
+  for (const [id, file] of [["tracked", crosspost], ["standalone-id", standalone]]) {
+    fs.writeFileSync(file, matter.stringify(body, {
+      title: "Title", id, tags: ["Old"], updated_at: oldTime,
+      private: false, organization_url_name: null, slide: false,
+    }));
+  }
+  const articles = path.join(repo.rootDir, "articles");
+  fs.mkdirSync(articles);
+  const zennFile = path.join(articles, `${slug}.md`);
+  const writeZenn = (content) => fs.writeFileSync(zennFile, matter.stringify(content, {
+    title: "Title", topics: ["Zenn"], qiita_tags: ["Old"], published: true,
+  }));
+  writeZenn(body);
+  const remote = item("tracked", null, {
+    title: "Title", body, organization_url_name: null, slide: false,
+    posting_campaign_uuid: null, updated_at: tagTime,
+  });
+  const remoteStandalone = { ...remote, id: "standalone-id" };
+  const sync = (article) => syncQiitaMetadata({
+    ...repo,
+    fetchItems: async () => Response.json([article, remoteStandalone]),
+  });
+  await sync(remote);
+  const firstMetadata = fs.readFileSync(repo.output, "utf8");
+  assert.equal(JSON.parse(firstMetadata)[`public/${slug}.md`].publish_base_updated_at, tagTime);
+  const docs = await FileSystemRepo.build({ dataRootDir: repo.rootDir });
+  const prepare = () => syncZennToQiita({ rootDir: repo.rootDir, preparePublish: true });
+
+  prepare();
+  await docs.saveItems([remote, remoteStandalone]);
+  assert.deepEqual(await docs.loadPublishTargets(), []);
+  assert.deepEqual(matter(fs.readFileSync(standalone, "utf8")).data.tags, ["Qiita"]);
+  assert.deepEqual(matter(fs.readFileSync(zennFile, "utf8")).data.topics, ["Zenn"]);
+
+  writeZenn("\nLocal edit\n");
+  prepare();
+  await docs.saveItems([remote, remoteStandalone]);
+  const [target] = await docs.loadPublishTargets();
+  assert.equal(target.name, slug);
+  assert.deepEqual(target.tags, ["Qiita"]);
+  assert.deepEqual(validatePublishItem(target, {}), []);
+
+  const remoteEdit = { ...remote, body: "\nBrowser edit\n", updated_at: bodyTime };
+  await sync(remoteEdit);
+  assert.equal(fs.readFileSync(repo.output, "utf8"), firstMetadata);
+  await docs.saveItems([remoteEdit, remoteStandalone]);
+  const [conflict] = await docs.loadPublishTargets();
+  assert.equal(conflict.isOlderThanRemote, true);
+  assert.equal(validatePublishItem(conflict, {}).length, 1);
+
+  const recovered = matter(fs.readFileSync(crosspost, "utf8"));
+  fs.writeFileSync(crosspost, matter.stringify(recovered.content, {
+    ...recovered.data, tags: ["Newer recovery"], updated_at: bodyTime,
+  }));
+  prepare();
+  assert.deepEqual(matter(fs.readFileSync(crosspost, "utf8")).data.tags, ["Newer recovery"]);
 });

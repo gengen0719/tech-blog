@@ -2,6 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
+import {
+  applyQiitaMetadata,
+  prepareQiitaArticles,
+  readQiitaMetadata,
+  serializeQiitaArticle,
+} from "./sync-qiita-metadata.mjs";
 
 const DEFAULT_CONFIG = {
   defaultOrganization: null,
@@ -120,7 +126,7 @@ function tagsEqual(a, b) {
   return a.every((val, idx) => val === b[idx]);
 }
 
-export function buildQiitaDocument(zennFile, existingQiitaFile, config) {
+export function buildQiitaDocument(zennFile, existingQiitaFile, config, metadata) {
   const { data: zennData, content: zennBody } = zennFile;
   const existing = existingQiitaFile?.data ?? null;
 
@@ -144,7 +150,7 @@ export function buildQiitaDocument(zennFile, existingQiitaFile, config) {
           ? (existing.organization_url_name ?? null)
           : (config.defaultOrganization ?? null);
 
-  const frontmatter = {
+  const frontmatter = applyQiitaMetadata({
     title: String(zennData.title ?? "").trim(),
     tags,
     private: isPrivate,
@@ -156,15 +162,18 @@ export function buildQiitaDocument(zennFile, existingQiitaFile, config) {
     posting_campaign_uuid: existing?.posting_campaign_uuid ?? null,
     agreed_posting_campaign_term:
       existing?.agreed_posting_campaign_term ?? false,
-  };
+  }, metadata, existing?.tags);
 
   const convertedBody = convertZennBodyToQiita(zennBody, config);
-  const normalizedBody = `\n${convertedBody.replace(/^\n+/, "").trimEnd()}\n`;
+  const existingBody = existingQiitaFile?.content;
+  const content = existingBody?.trim() === convertedBody.trim()
+    ? existingBody
+    : `\n${convertedBody.replace(/^\n+/, "").trimEnd()}\n`;
 
   return {
     data: frontmatter,
-    content: normalizedBody,
-    serialized: matter.stringify(normalizedBody, frontmatter),
+    content,
+    serialized: serializeQiitaArticle(content, frontmatter),
   };
 }
 
@@ -173,6 +182,7 @@ function isSameQiitaContent(existing, next) {
   return (
     existing.data.title === next.data.title &&
     tagsEqual(existing.data.tags, next.data.tags) &&
+    (existing.data.updated_at ?? "") === next.data.updated_at &&
     Boolean(existing.data.private) === Boolean(next.data.private) &&
     (existing.data.organization_url_name ?? null) ===
       (next.data.organization_url_name ?? null) &&
@@ -187,8 +197,10 @@ export function syncZennToQiita({
   rootDir = process.cwd(),
   dryRun = false,
   slugs = null,
+  preparePublish = false,
 } = {}) {
   const config = loadConfig(rootDir);
+  const metadata = readQiitaMetadata(rootDir);
   const excludeSet = new Set(config.exclude);
   const slugFilter =
     Array.isArray(slugs) && slugs.length > 0 ? new Set(slugs) : null;
@@ -196,6 +208,7 @@ export function syncZennToQiita({
   const publicDir = path.join(rootDir, "public");
 
   if (!fs.existsSync(articlesDir)) {
+    if (preparePublish && !dryRun) prepareQiitaArticles(rootDir, metadata);
     return { created: [], updated: [], skipped: [], errors: [] };
   }
   if (!dryRun && !fs.existsSync(publicDir)) {
@@ -251,7 +264,7 @@ export function syncZennToQiita({
       continue;
     }
 
-    const nextDoc = buildQiitaDocument(zennParsed, existingQiita, config);
+    const nextDoc = buildQiitaDocument(zennParsed, existingQiita, config, metadata[`public/${file}`]);
 
     if (!nextDoc.data.title) {
       result.errors.push(`articles/${file}: missing title`);
@@ -278,6 +291,9 @@ export function syncZennToQiita({
     }
   }
 
+  if (preparePublish && !dryRun && result.errors.length === 0) {
+    prepareQiitaArticles(rootDir, metadata);
+  }
   return result;
 }
 
@@ -299,6 +315,7 @@ if (isMain) {
     rootDir: process.cwd(),
     dryRun,
     slugs: slugs.length > 0 ? slugs : null,
+    preparePublish: process.argv.includes("--prepare-publish"),
   });
 
   for (const slug of summary.created) {

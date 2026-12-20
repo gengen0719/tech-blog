@@ -26,7 +26,7 @@ Zenn と Qiita の記事を管理するリポジトリです。新しく書く�
 `articles/<slug>.md` では通常の Zenn フロントマターに加え、必要に応じて以下を指定できます。
 
 - `qiita: false`: Zenn のみに公開し、Qiita へは変換・投稿しない
-- `qiita_tags: ["AWS", "GitHubActions"]`: Qiita 側のタグ表記を Zenn の `topics` と分けたい場合に指定（最大 5 個）
+- `qiita_tags: ["AWS", "GitHubActions"]`: 未公開またはブラウザから未同期の記事で、Qiita 側のタグ表記を Zenn の `topics` と分けたい場合に指定（最大 5 個）
 - `qiita_organization: works-hi`: Qiita の Organization を記事単位で上書きしたい場合に指定（未指定時は `crosspost.config.json` の `defaultOrganization` を使用）
 - `qiita_private: true`: Qiita に限定共有記事として投稿したい場合に指定
 
@@ -46,4 +46,6 @@ Actions のログに `Posted` がある場合は、その記事 ID を控えま�
 
 記事 ID が `public/` に登録されている一般公開記事について、Qiita API のタグ名とアドベントカレンダー枠（年・カレンダー名の URL 部分・シリーズ・日）を `qiita-browser-metadata.json` に記録します。差分があると `qiita/browser-metadata` ブランチの PR が作成・更新されるので、内容を確認して `main` にマージしてください。
 
-このファイルは閲覧用のスナップショットで、公開時の入力ではありません。取り込みや PR のマージでは記事本文・フロントマター・更新日時は変わらず、Qiita の再公開も行いません。GitHub から公開する際のタグ設定は引き続き記事側で管理してください。
+取り込み PR のマージだけでは、記事ファイルは変わらず、公開ワークフローも起動しません。以後、GitHub から公開する際は、同期済みの同じ記事 ID のタグが `public/` に反映されます（Qiita のみの記事も対象）。同期済みのタグを変えるときは Qiita のブラウザから変更し、取り込み PR をマージしてください。Zenn の `topics` は変更しません。
+
+タグ・カレンダー枠を取り込む際、Qiita の本文・タイトルなどがリポジトリの公開用記事と一致していれば、その時点の更新日時を次回公開時の競合チェックに使います。ブラウザで本文なども変更した場合や、取り込み後に Qiita 側でさらに更新があった場合は、従来どおり競合チェックが働きます。アドベントカレンダーの紐付けは記録のみで、公開時に変更しません。

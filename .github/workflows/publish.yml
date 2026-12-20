@@ -65,7 +65,7 @@ jobs:
           cache: "npm"
       - name: Install dependencies
         if: steps.pending.outputs.skip != 'true'
-        run: npm ci
+        run: npm ci --ignore-scripts
       - name: Sync Zenn articles to Qiita format
         if: steps.pending.outputs.skip != 'true' && inputs.mode != 'sync'
         run: node scripts/sync-zenn-to-qiita.mjs
@@ -73,7 +73,7 @@ jobs:
         if: steps.pending.outputs.skip != 'true' && inputs.mode != 'sync'
         env:
           QIITA_TOKEN: ${{ secrets.QIITA_TOKEN }}
-        run: npx qiita publish --all --root .
+        run: ./node_modules/.bin/qiita publish --all --root .
       - name: Sync articles from Qiita
         if: steps.pending.outputs.skip != 'true' && inputs.mode == 'sync'
         env:
@@ -93,7 +93,7 @@ jobs:
             fi
             sed -i "s/^id: null$/id: $id/" "$file"
           fi
-          npx qiita pull --force
+          ./node_modules/.bin/qiita pull --force
           if [[ -n "$RECOVER_ARTICLE" ]] && [[ ! -s "public/.remote/$id.md" ]]; then
             echo "::error::The specified article was not returned by Qiita."
             exit 1

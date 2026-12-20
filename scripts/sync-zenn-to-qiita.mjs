@@ -70,9 +70,8 @@ export function convertZennBodyToQiita(body, options = {}) {
       continue;
     }
 
-    const detailsMatch = line.match(/^:::details(?:\s+(.*))?$/);
-    if (detailsMatch) {
-      const summary = (detailsMatch[1] || "詳細").trim();
+    if (line === ":::details" || line.startsWith(":::details ")) {
+      const summary = line.slice(":::details".length).trim() || "詳細";
       containerStack.push("details");
       out.push(`<details><summary>${summary}</summary>`, "");
       continue;

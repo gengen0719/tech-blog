@@ -20,7 +20,7 @@ jobs:
           node-version: "24"
           cache: "npm"
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
       - name: Run unit tests
         run: npm test
       - name: Validate articles and Qiita conversion

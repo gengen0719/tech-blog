@@ -26,7 +26,7 @@ Zenn と Qiita の記事を管理するリポジトリです。新しく書く�
 `articles/<slug>.md` では通常の Zenn フロントマターに加え、必要に応じて以下を指定できます。
 
 - `qiita: false`: Zenn のみに公開し、Qiita へは変換・投稿しない
-- `qiita_tags: ["AWS", "GitHubActions"]`: Qiita 側のタグ表記を Zenn の `topics` と分けたい場合に指定（最大 5 個）
+- `qiita_tags: ["AWS", "GitHubActions"]`: 未公開またはブラウザから未同期の記事で、Qiita 側のタグ表記を Zenn の `topics` と分けたい場合に指定（最大 5 個）
 - `qiita_organization: works-hi`: Qiita の Organization を記事単位で上書きしたい場合に指定（未指定時は `crosspost.config.json` の `defaultOrganization` を使用）
 - `qiita_private: true`: Qiita に限定共有記事として投稿したい場合に指定
 
@@ -39,3 +39,13 @@ Zenn 固有記法（`:::message`、`:::message alert`、`:::details`、`@[card](
 ### 公開後に書き戻しが失敗した場合
 
 Actions のログに `Posted` がある場合は、その記事 ID を控えます。**Actions → Publish articles → Run workflow** で `main` と `sync` モードを選び、`recover_article` に `ファイル名（拡張子なし）=Qiitaの記事ID` を指定します。`sync` は Qiita から記事を取得し、差分を確認するための PR を作成します（このモードでは Qiita への投稿は実行されません）。
+
+### Qiita のブラウザで変更したタグ・アドベントカレンダーの取り込み
+
+**Sync Qiita browser metadata** は毎日 09:00・21:00（日本時間）を目安に実行されます。**Actions → Sync Qiita browser metadata → Run workflow** で `main` を選べば手動でも実行できます。既存の `QIITA_TOKEN`（参照には `read_qiita` が必要）と、初回セットアップの Actions の PR 作成権限を使います。
+
+記事 ID が `public/` に登録されている一般公開記事について、Qiita API のタグ名とアドベントカレンダー枠（年・カレンダー名の URL 部分・シリーズ・日）を `qiita-browser-metadata.json` に記録します。差分があると `qiita/browser-metadata` ブランチの PR が作成・更新されるので、内容を確認して `main` にマージしてください。
+
+取り込み PR のマージだけでは、記事ファイルは変わらず、公開ワークフローも起動しません。以後、GitHub から公開する際は、同期済みの同じ記事 ID のタグが `public/` に反映されます（Qiita のみの記事も対象）。同期済みのタグを変えるときは Qiita のブラウザから変更し、取り込み PR をマージしてください。Zenn の `topics` は変更しません。
+
+タグ・カレンダー枠を取り込む際、Qiita の本文・タイトルなどがリポジトリの公開用記事と一致していれば、その時点の更新日時を次回公開時の競合チェックに使います。ブラウザで本文なども変更した場合や、取り込み後に Qiita 側でさらに更新があった場合は、従来どおり競合チェックが働きます。アドベントカレンダーの紐付けは記録のみで、公開時に変更しません。

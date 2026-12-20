@@ -72,7 +72,7 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Sync Zenn articles to Qiita format
         if: steps.pending.outputs.skip != 'true' && inputs.mode != 'sync'
-        run: node scripts/sync-zenn-to-qiita.mjs
+        run: node scripts/sync-zenn-to-qiita.mjs --prepare-publish
       - name: Publish articles to Qiita
         if: steps.pending.outputs.skip != 'true' && inputs.mode != 'sync'
         env:

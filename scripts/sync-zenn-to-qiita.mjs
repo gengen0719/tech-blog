@@ -183,9 +183,15 @@ function isSameQiitaContent(existing, next) {
   );
 }
 
-export function syncZennToQiita({ rootDir = process.cwd(), dryRun = false } = {}) {
+export function syncZennToQiita({
+  rootDir = process.cwd(),
+  dryRun = false,
+  slugs = null,
+} = {}) {
   const config = loadConfig(rootDir);
   const excludeSet = new Set(config.exclude);
+  const slugFilter =
+    Array.isArray(slugs) && slugs.length > 0 ? new Set(slugs) : null;
   const articlesDir = path.join(rootDir, "articles");
   const publicDir = path.join(rootDir, "public");
 
@@ -199,6 +205,7 @@ export function syncZennToQiita({ rootDir = process.cwd(), dryRun = false } = {}
   const files = fs
     .readdirSync(articlesDir)
     .filter((file) => file.endsWith(".md"))
+    .filter((file) => !slugFilter || slugFilter.has(file.replace(/\.md$/, "")))
     .sort();
 
   const result = { created: [], updated: [], skipped: [], errors: [] };
@@ -281,7 +288,18 @@ const isMain =
 if (isMain) {
   const dryRun =
     process.argv.includes("--dry-run") || process.argv.includes("--check");
-  const summary = syncZennToQiita({ rootDir: process.cwd(), dryRun });
+  const slugs = [];
+  for (let i = 2; i < process.argv.length; i += 1) {
+    if (process.argv[i] === "--slug" && process.argv[i + 1]) {
+      slugs.push(process.argv[i + 1]);
+      i += 1;
+    }
+  }
+  const summary = syncZennToQiita({
+    rootDir: process.cwd(),
+    dryRun,
+    slugs: slugs.length > 0 ? slugs : null,
+  });
 
   for (const slug of summary.created) {
     console.log(`${dryRun ? "[dry-run] Would create" : "Created"}: public/${slug}.md`);

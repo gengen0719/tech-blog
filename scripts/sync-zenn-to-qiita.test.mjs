@@ -236,3 +236,28 @@ test("syncZennToQiita omits defaultOrganization when qiita_private is true", () 
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("syncZennToQiita filters to specified slugs when provided", () => {
+  const dir = makeTempRepo();
+  try {
+    fs.writeFileSync(
+      path.join(dir, "articles", "target-article-slug.md"),
+      '---\ntitle: "Target"\nemoji: "📝"\ntype: "tech"\ntopics: ["test"]\npublished: true\n---\nbody\n'
+    );
+    fs.writeFileSync(
+      path.join(dir, "articles", "other-article-slug.md"),
+      '---\ntitle: "Other"\nemoji: "📝"\ntype: "tech"\ntopics: ["test"]\npublished: true\n---\nbody\n'
+    );
+
+    const result = syncZennToQiita({
+      rootDir: dir,
+      slugs: ["target-article-slug"],
+    });
+    assert.deepEqual(result.created, ["target-article-slug"]);
+    assert.deepEqual(fs.readdirSync(path.join(dir, "public")), [
+      "target-article-slug.md",
+    ]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -98,6 +98,11 @@ export function validateRepository(rootDir = process.cwd()) {
       if (data.private !== undefined && typeof data.private !== "boolean") {
         errors.push(`public/${file}: private must be a boolean`);
       }
+      if (data.private === true && data.organization_url_name) {
+        errors.push(
+          `public/${file}: private: true cannot be combined with organization_url_name`
+        );
+      }
       if (
         data.ignorePublish !== undefined &&
         typeof data.ignorePublish !== "boolean"

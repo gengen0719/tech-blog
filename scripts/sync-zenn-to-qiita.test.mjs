@@ -214,3 +214,25 @@ test("validateRepository detects invalid Zenn slug and duplicate Qiita id", () =
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("syncZennToQiita omits defaultOrganization when qiita_private is true", () => {
+  const dir = makeTempRepo();
+  try {
+    const slug = "private-qiita-article-slug";
+    fs.writeFileSync(
+      path.join(dir, "articles", `${slug}.md`),
+      '---\ntitle: "Private Article"\nemoji: "🔒"\ntype: "tech"\ntopics: ["test"]\npublished: true\nqiita_private: true\n---\nbody\n'
+    );
+
+    const result = syncZennToQiita({ rootDir: dir });
+    assert.deepEqual(result.created, [slug]);
+
+    const doc = matter(
+      fs.readFileSync(path.join(dir, "public", `${slug}.md`), "utf8")
+    );
+    assert.equal(doc.data.private, true);
+    assert.equal(doc.data.organization_url_name, null);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

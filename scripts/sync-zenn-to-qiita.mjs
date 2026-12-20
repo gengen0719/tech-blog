@@ -130,17 +130,19 @@ export function buildQiitaDocument(zennFile, existingQiitaFile, config) {
       : zennData.topics
   );
 
-  const organizationUrlName =
-    zennData.qiita_organization !== undefined
-      ? zennData.qiita_organization
-      : existing
-        ? (existing.organization_url_name ?? null)
-        : (config.defaultOrganization ?? null);
-
   const isPrivate =
     typeof zennData.qiita_private === "boolean"
       ? zennData.qiita_private
       : (existing?.private ?? false);
+
+  const organizationUrlName =
+    zennData.qiita_organization !== undefined
+      ? zennData.qiita_organization
+      : isPrivate
+        ? null
+        : existing
+          ? (existing.organization_url_name ?? null)
+          : (config.defaultOrganization ?? null);
 
   const frontmatter = {
     title: String(zennData.title ?? "").trim(),

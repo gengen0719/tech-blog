@@ -1,0 +1,542 @@
+{
+  "public/102936699375a9f5b774.md": {
+    "id": "102936699375a9f5b774",
+    "tags": [
+      "Java",
+      "初心者向け",
+      "SpringBoot",
+      "GitHubCopilot",
+      "AIエージェント"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2025-05-13T00:19:34+09:00"
+  },
+  "public/1afca532a486062490f6.md": {
+    "id": "1afca532a486062490f6",
+    "tags": [
+      "AWS",
+      "bedrock"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2025-10-30T12:56:28+09:00"
+  },
+  "public/2395d0ef2a1bd26e187e.md": {
+    "id": "2395d0ef2a1bd26e187e",
+    "tags": [
+      "LINE",
+      "初心者向け",
+      "LINEmessagingAPI"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-04-30T16:03:22+09:00"
+  },
+  "public/369c445ae7d7295c3e14.md": {
+    "id": "369c445ae7d7295c3e14",
+    "tags": [
+      "テスト",
+      "CI",
+      "テスト自動化",
+      "E2Eテスト"
+    ],
+    "advent_calendar_items": [
+      {
+        "year": 2024,
+        "url_name": "t-dash02",
+        "series": 1,
+        "day": 22
+      }
+    ],
+    "observed_updated_at": "2024-12-25T22:25:51+09:00"
+  },
+  "public/465328a60cf49bae4645.md": {
+    "id": "465328a60cf49bae4645",
+    "tags": [
+      "AWS",
+      "JawsDays",
+      "JAWS-UG"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-03-31T11:11:50+09:00"
+  },
+  "public/5428be2bc389376c99f7.md": {
+    "id": "5428be2bc389376c99f7",
+    "tags": [
+      "event"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2023-03-10T16:03:56+09:00"
+  },
+  "public/5596d18196ef86b54c20.md": {
+    "id": "5596d18196ef86b54c20",
+    "tags": [
+      "イベント",
+      "ポエム",
+      "カンファレンス",
+      "初心者向け"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-02-28T14:34:20+09:00"
+  },
+  "public/58fb7369d2b8e4fbbdeb.md": {
+    "id": "58fb7369d2b8e4fbbdeb",
+    "tags": [
+      "テスト",
+      "CI",
+      "JUnit",
+      "テスト設計",
+      "IntegrationTest"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-12-08T13:55:12+09:00"
+  },
+  "public/5934b5254b801c84437d.md": {
+    "id": "5934b5254b801c84437d",
+    "tags": [
+      "ポエム",
+      "書籍",
+      "学習",
+      "福利厚生"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-12-08T13:55:12+09:00"
+  },
+  "public/5a66b217b5f771a0e13c.md": {
+    "id": "5a66b217b5f771a0e13c",
+    "tags": [
+      "Java",
+      "コミュニティ",
+      "カンファレンス・勉強会メモ",
+      "jjug",
+      "JJUG-CCC"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-05-31T13:01:12+09:00"
+  },
+  "public/5b0c9c9ccc6a6b8e4249.md": {
+    "id": "5b0c9c9ccc6a6b8e4249",
+    "tags": [
+      "ポエム",
+      "VibeCoding",
+      "AmazonQCLI"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-12-08T13:55:12+09:00"
+  },
+  "public/5b113bcc105c115befd1.md": {
+    "id": "5b113bcc105c115befd1",
+    "tags": [
+      "GitHub",
+      "GitHubActions",
+      "dependabot"
+    ],
+    "advent_calendar_items": [
+      {
+        "year": 2026,
+        "url_name": "gentle",
+        "series": 9,
+        "day": 18
+      }
+    ],
+    "observed_updated_at": "2026-10-31T14:38:27+09:00"
+  },
+  "public/61a7b213e17fdfd85425.md": {
+    "id": "61a7b213e17fdfd85425",
+    "tags": [
+      "AWS",
+      "ポエム",
+      "reinvent",
+      "reInvent2024"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-12-08T13:55:12+09:00"
+  },
+  "public/63cf6269d624b5ecfc78.md": {
+    "id": "63cf6269d624b5ecfc78",
+    "tags": [
+      "GitHub",
+      "チュートリアル",
+      "GitHubActions"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2025-05-31T12:59:06+09:00"
+  },
+  "public/65cab20943bf4cce61ca.md": {
+    "id": "65cab20943bf4cce61ca",
+    "tags": [
+      "Java",
+      "spring",
+      "DependencyInjection",
+      "初心者向け",
+      "SpringBoot"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-06-15T21:52:31+09:00"
+  },
+  "public/73ab46e1a6b46e2cfae7.md": {
+    "id": "73ab46e1a6b46e2cfae7",
+    "tags": [
+      "Java",
+      "MySQL",
+      "初心者向け",
+      "SpringBoot",
+      "VSCode"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-12-08T13:55:12+09:00"
+  },
+  "public/76f7f46a9b743e7df576.md": {
+    "id": "76f7f46a9b743e7df576",
+    "tags": [
+      "正規表現",
+      "正規表現入門",
+      "保守開発",
+      "新人エンジニア"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2023-09-04T12:40:31+09:00"
+  },
+  "public/78039695fe1a2e6c90d3.md": {
+    "id": "78039695fe1a2e6c90d3",
+    "tags": [
+      "AWS",
+      "初心者",
+      "lambda",
+      "serverless"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2025-03-20T17:26:43+09:00"
+  },
+  "public/78112bbf6aef43379e51.md": {
+    "id": "78112bbf6aef43379e51",
+    "tags": [
+      "ポエム",
+      "技術的負債",
+      "チームビルディング",
+      "開発生産性",
+      "開発生産性Conference"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2023-12-09T16:14:55+09:00"
+  },
+  "public/7e30001050d2a3999e35.md": {
+    "id": "7e30001050d2a3999e35",
+    "tags": [
+      "Java",
+      "JUnit",
+      "unittest",
+      "hamcrest"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2025-08-31T21:43:48+09:00"
+  },
+  "public/812abdf8031810159f6b.md": {
+    "id": "812abdf8031810159f6b",
+    "tags": [
+      "Java",
+      "spring",
+      "初心者向け",
+      "SpringBoot",
+      "モジュラモノリス"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2024-10-31T22:22:51+09:00"
+  },
+  "public/8235c97f3382af43e7c4.md": {
+    "id": "8235c97f3382af43e7c4",
+    "tags": [
+      "API",
+      "Postman",
+      "API開発"
+    ],
+    "advent_calendar_items": [
+      {
+        "year": 2025,
+        "url_name": "gentle",
+        "series": 9,
+        "day": 5
+      }
+    ],
+    "observed_updated_at": "2026-01-02T12:29:39+09:00"
+  },
+  "public/8ade13f6999f3f2a4294.md": {
+    "id": "8ade13f6999f3f2a4294",
+    "tags": [
+      "GitHub",
+      "GitHubActions",
+      "CICD"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-09-18T18:21:20+09:00"
+  },
+  "public/9307253e41f4fc2dc27c.md": {
+    "id": "9307253e41f4fc2dc27c",
+    "tags": [
+      "AWS",
+      "初心者",
+      "lambda",
+      "serverless",
+      "Lambda-Layers"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2025-03-17T02:42:56+09:00"
+  },
+  "public/971f2161ad5d6d2f4ca3.md": {
+    "id": "971f2161ad5d6d2f4ca3",
+    "tags": [
+      "Java",
+      "PostgreSQL"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-08-31T19:00:51+09:00"
+  },
+  "public/98709ec6f9250ec20bf6.md": {
+    "id": "98709ec6f9250ec20bf6",
+    "tags": [
+      "AWS",
+      "JAWS-UG"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-06-15T12:25:54+09:00"
+  },
+  "public/9ac5d616fc8972ce1a4b.md": {
+    "id": "9ac5d616fc8972ce1a4b",
+    "tags": [
+      "自動テスト",
+      "E2Eテスト",
+      "CodeceptJS",
+      "PageObjectDesignPattern",
+      "Playwright"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2024-10-03T18:47:41+09:00"
+  },
+  "public/a00fb7b5cf0cd2b67713.md": {
+    "id": "a00fb7b5cf0cd2b67713",
+    "tags": [
+      "ポエム",
+      "チームビルディング"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-12-08T13:55:12+09:00"
+  },
+  "public/b1c78e2c9ec206fabcbe.md": {
+    "id": "b1c78e2c9ec206fabcbe",
+    "tags": [
+      "Java",
+      "JUnit",
+      "VSCode",
+      "個人開発",
+      "VSCode-Extension"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2025-04-25T10:30:41+09:00"
+  },
+  "public/b87b5611e9be2b1720c3.md": {
+    "id": "b87b5611e9be2b1720c3",
+    "tags": [
+      "AWS",
+      "DMS"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2025-10-01T08:54:55+09:00"
+  },
+  "public/b8b628dce0522c78f0d6.md": {
+    "id": "b8b628dce0522c78f0d6",
+    "tags": [
+      "障害対応"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-12-08T13:55:12+09:00"
+  },
+  "public/bcdda4b8571f5e687051.md": {
+    "id": "bcdda4b8571f5e687051",
+    "tags": [
+      "Java",
+      "gradle",
+      "初心者向け",
+      "SpringBoot",
+      "VSCode"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-12-08T13:55:12+09:00"
+  },
+  "public/bff87fdf7c8147ee7f6e.md": {
+    "id": "bff87fdf7c8147ee7f6e",
+    "tags": [
+      "AWS",
+      "初心者向け",
+      "lambda",
+      "snapstart"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-12-08T13:55:12+09:00"
+  },
+  "public/c14bea314fd952ca7eb9.md": {
+    "id": "c14bea314fd952ca7eb9",
+    "tags": [
+      "Java",
+      "spring",
+      "DependencyInjection",
+      "初心者向け",
+      "SpringBoot"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-12-08T13:55:12+09:00"
+  },
+  "public/c3ef391d04fe42598828.md": {
+    "id": "c3ef391d04fe42598828",
+    "tags": [
+      "Java",
+      "VSCode",
+      "MarketPlace",
+      "作ってみた",
+      "VSCode-Extension"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-12-08T13:55:12+09:00"
+  },
+  "public/c7c69717d275efa33524.md": {
+    "id": "c7c69717d275efa33524",
+    "tags": [
+      "レガシーコード",
+      "静的解析",
+      "保守開発"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2023-05-31T16:40:41+09:00"
+  },
+  "public/cbd004cea9c313e8f50a.md": {
+    "id": "cbd004cea9c313e8f50a",
+    "tags": [
+      "SonarQube",
+      "Java",
+      "静的解析"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-08-01T13:54:01+09:00"
+  },
+  "public/codex-cloud-aws-staging-oidc.md": {
+    "id": "38cb074a0a19c61192b9",
+    "tags": [
+      "codex",
+      "AWS",
+      "OIDC",
+      "GitHubActions",
+      "CloudWatch"
+    ],
+    "advent_calendar_items": [
+      {
+        "year": 2026,
+        "url_name": "doctornet",
+        "series": 9,
+        "day": 2
+      }
+    ],
+    "observed_updated_at": "2026-12-09T00:21:27+09:00"
+  },
+  "public/d42a7f60e9a0ebc6f345.md": {
+    "id": "d42a7f60e9a0ebc6f345",
+    "tags": [
+      "テスト",
+      "CI",
+      "JUnit",
+      "テスト自動化",
+      "IntegrationTest"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2024-08-02T08:16:19+09:00"
+  },
+  "public/d8f177d4b7809a10fa0c.md": {
+    "id": "d8f177d4b7809a10fa0c",
+    "tags": [
+      "Java",
+      "初心者向け",
+      "SonarQube",
+      "静的解析"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-12-08T13:55:12+09:00"
+  },
+  "public/e442feb2c322d633ab63.md": {
+    "id": "e442feb2c322d633ab63",
+    "tags": [
+      "Java",
+      "spring",
+      "Webアプリケーション",
+      "初心者向け",
+      "SpringSecurity"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-12-08T13:55:12+09:00"
+  },
+  "public/e706acb4182a8fdb42c7.md": {
+    "id": "e706acb4182a8fdb42c7",
+    "tags": [
+      "メトリクス",
+      "チームビルディング",
+      "開発生産性"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2024-03-01T10:16:23+09:00"
+  },
+  "public/e74465e4b6c55674d07d.md": {
+    "id": "e74465e4b6c55674d07d",
+    "tags": [
+      "テスト",
+      "legacyCode"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2023-02-28T23:48:00+09:00"
+  },
+  "public/f47976d34b5c2d846688.md": {
+    "id": "f47976d34b5c2d846688",
+    "tags": [
+      "Java",
+      "テスト",
+      "DynamoDB",
+      "自動テスト",
+      "dynamodb-local"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2026-01-12T16:35:44+09:00"
+  },
+  "public/fc8a3cbc8d86b1688b46.md": {
+    "id": "fc8a3cbc8d86b1688b46",
+    "tags": [
+      "Java",
+      "ポエム",
+      "jjug",
+      "JJUG-CCC",
+      "登壇"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2025-12-01T00:22:12+09:00"
+  },
+  "public/fe332de843305153afd8.md": {
+    "id": "fe332de843305153afd8",
+    "tags": [
+      "ポエム"
+    ],
+    "advent_calendar_items": [],
+    "observed_updated_at": "2023-04-30T13:52:43+09:00"
+  },
+  "public/newArticle001.md": {
+    "id": "21aeaff8ca31f7f302f0",
+    "tags": [
+      "LINE",
+      "LIFF",
+      "TypeScript",
+      "認証",
+      "初心者向け"
+    ],
+    "advent_calendar_items": [
+      {
+        "year": 2026,
+        "url_name": "indie-game-tools",
+        "series": 3,
+        "day": 12
+      }
+    ],
+    "observed_updated_at": "2026-11-30T11:23:25+09:00"
+  }
+}
